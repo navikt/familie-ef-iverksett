@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -16,11 +16,11 @@
     <properties>
         <java.version>25</java.version>
         <kotlin.version>2.4.21</kotlin.version>
-        <felles.version>4.20261026180911_c3ff6d9</felles.version>
-        <familie.kontrakter.version>4.0_20261120100915_9bfc3c0</familie.kontrakter.version>
-        <familie.eksterne-kontrakter.stonadsstatistikk-ef>2.0_20261117082713_c4832c6</familie.eksterne-kontrakter.stonadsstatistikk-ef>
-        <familie.eksterne-kontrakter.saksstatistikk-ef>2.0_20261117082713_c4832c6</familie.eksterne-kontrakter.saksstatistikk-ef>
-        <familie.eksterne-kontrakter.arbeidsoppfolging>2.0_20261117082713_c4832c6</familie.eksterne-kontrakter.arbeidsoppfolging>
+        <felles.version>4.20261127164752_2baa611</felles.version>
+        <familie.kontrakter.version>4.0_20261127113057_46c44cb</familie.kontrakter.version>
+        <familie.eksterne-kontrakter.stonadsstatistikk-ef>2.0_20261123181712_1e96c44</familie.eksterne-kontrakter.stonadsstatistikk-ef>
+        <familie.eksterne-kontrakter.saksstatistikk-ef>2.0_20261123181712_1e96c44</familie.eksterne-kontrakter.saksstatistikk-ef>
+        <familie.eksterne-kontrakter.arbeidsoppfolging>2.0_20261123181712_1e96c44</familie.eksterne-kontrakter.arbeidsoppfolging>
         <prosessering.version>2.20261102130928_50eba5f</prosessering.version>
         <utbetalingsgenerator.version>1.0_20260923084625_49defa2</utbetalingsgenerator.version>
         <brukervarsel-builder.version>2.2.0</brukervarsel-builder.version>
@@ -321,7 +321,7 @@
         <dependency>
             <groupId>no.nav.security</groupId>
             <artifactId>mock-oauth2-server</artifactId>
-            <version>7.0.1</version>
+            <version>7.0.2</version>
             <scope>test</scope>
         </dependency>
         <dependency>
