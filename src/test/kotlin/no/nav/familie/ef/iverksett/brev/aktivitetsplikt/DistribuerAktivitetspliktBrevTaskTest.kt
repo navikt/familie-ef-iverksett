@@ -7,7 +7,6 @@ import io.mockk.verify
 import no.nav.familie.ef.iverksett.brev.DistribuerJournalpostResponseTo
 import no.nav.familie.ef.iverksett.brev.JournalpostClient
 import no.nav.familie.ef.iverksett.brev.aktivitetsplikt.AktivitetspliktInnhentingBrevUtil.opprettBrev
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.vedtakstatistikk.toJson
 import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.kontrakter.felles.dokdist.Distribusjonstype
@@ -24,6 +23,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
 import java.lang.IllegalStateException
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 internal class DistribuerAktivitetspliktBrevTaskTest {
@@ -45,7 +45,7 @@ internal class DistribuerAktivitetspliktBrevTaskTest {
 
     @Test
     internal fun `skal kaste feil dersom brevet ikke er journalført`() {
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns opprettBrev()
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(opprettBrev())
         val feil =
             assertThrows<IllegalStateException> { distribuerTask.doTask(Task(DistribuerAktivitetspliktBrevTask.TYPE, brevId)) }
 
@@ -58,7 +58,7 @@ internal class DistribuerAktivitetspliktBrevTaskTest {
 
     @Test
     internal fun `skal ikke distribuere brev ved avdød person men feile tasken`() {
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns opprettBrev("journalpostId")
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(opprettBrev("journalpostId"))
         every { journalpostClient.distribuerBrev("journalpostId", any()) } throws ressursExceptionGone()
 
         val throwable =
@@ -76,7 +76,7 @@ internal class DistribuerAktivitetspliktBrevTaskTest {
 
     @Test
     internal fun `skal ferdigstille task ved Conflict exception`() {
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns opprettBrev("journalpostId")
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(opprettBrev("journalpostId"))
         every { journalpostClient.distribuerBrev(capture(journalpostIdSlot), any()) } throws ressursExceptionConflict("bestillingId")
 
         distribuerTask.doTask(Task(DistribuerAktivitetspliktBrevTask.TYPE, brevId))
@@ -88,7 +88,7 @@ internal class DistribuerAktivitetspliktBrevTaskTest {
 
     @Test
     internal fun `skal distribuere brev for innhenting av aktivitetsplikt`() {
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns opprettBrev("journalpostId")
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(opprettBrev("journalpostId"))
         every { journalpostClient.distribuerBrev(capture(journalpostIdSlot), any()) } returns "bestillingId"
 
         distribuerTask.doTask(Task(DistribuerAktivitetspliktBrevTask.TYPE, brevId))

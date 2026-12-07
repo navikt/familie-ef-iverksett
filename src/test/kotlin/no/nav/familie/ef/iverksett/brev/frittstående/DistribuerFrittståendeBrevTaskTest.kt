@@ -22,11 +22,11 @@ import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 internal class DistribuerFrittståendeBrevTaskTest {
@@ -52,7 +52,7 @@ internal class DistribuerFrittståendeBrevTaskTest {
 
     @BeforeEach
     internal fun setUp() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns opprettFrittståendeBrev()
+        every { frittståendeBrevRepository.findById(any()) } returns Optional.of(opprettFrittståendeBrev())
         justRun {
             frittståendeBrevRepository.oppdaterDistribuerBrevResultat(
                 any(),
@@ -64,14 +64,16 @@ internal class DistribuerFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal ferdigstille task med bestillingsid ved Conflict exception`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                journalpostResultat =
-                    JournalpostResultatMap(
-                        mapOf(
-                            "222" to JournalpostResultat("journalpostId2"),
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    journalpostResultat =
+                        JournalpostResultatMap(
+                            mapOf(
+                                "222" to JournalpostResultat("journalpostId2"),
+                            ),
                         ),
-                    ),
+                ),
             )
 
         mockDistribuerBrev()
@@ -88,15 +90,17 @@ internal class DistribuerFrittståendeBrevTaskTest {
     @Test
     internal fun `skal hoppe over personer som er døde men feile tasken`() {
         val dødJournalpostId = "dødPersonJournalpostId"
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                journalpostResultat =
-                    JournalpostResultatMap(
-                        mapOf(
-                            "dødPersonId" to JournalpostResultat(dødJournalpostId),
-                            "222" to JournalpostResultat("journalpostId2"),
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    journalpostResultat =
+                        JournalpostResultatMap(
+                            mapOf(
+                                "dødPersonId" to JournalpostResultat(dødJournalpostId),
+                                "222" to JournalpostResultat("journalpostId2"),
+                            ),
                         ),
-                    ),
+                ),
             )
 
         mockDistribuerBrev()
@@ -125,15 +129,17 @@ internal class DistribuerFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal distribuere frittstående brev med en mottaker`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                journalpostResultat =
-                    JournalpostResultatMap(
-                        mapOf(
-                            "111" to JournalpostResultat("journalpostId1"),
-                            "222" to JournalpostResultat("journalpostId2"),
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    journalpostResultat =
+                        JournalpostResultatMap(
+                            mapOf(
+                                "111" to JournalpostResultat("journalpostId1"),
+                                "222" to JournalpostResultat("journalpostId2"),
+                            ),
                         ),
-                    ),
+                ),
             )
         mockDistribuerBrev()
 
@@ -155,15 +161,17 @@ internal class DistribuerFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal ikke legge inn distribuerBrevResultat som feiler og skal feile tasken`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                journalpostResultat =
-                    JournalpostResultatMap(
-                        mapOf(
-                            "111" to JournalpostResultat("journalpostId1"),
-                            "222" to JournalpostResultat("journalpostId2"),
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    journalpostResultat =
+                        JournalpostResultatMap(
+                            mapOf(
+                                "111" to JournalpostResultat("journalpostId1"),
+                                "222" to JournalpostResultat("journalpostId2"),
+                            ),
                         ),
-                    ),
+                ),
             )
 
         mockDistribuerBrev(medFeil = true)
@@ -186,19 +194,21 @@ internal class DistribuerFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal ikke distribuere allerede distribuerte brev`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                journalpostResultat =
-                    JournalpostResultatMap(
-                        mapOf(
-                            "111" to JournalpostResultat("tidligereDistribuertJournalpost"),
-                            "222" to JournalpostResultat("journalpostId2"),
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    journalpostResultat =
+                        JournalpostResultatMap(
+                            mapOf(
+                                "111" to JournalpostResultat("tidligereDistribuertJournalpost"),
+                                "222" to JournalpostResultat("journalpostId2"),
+                            ),
                         ),
-                    ),
-                distribuerBrevResultat =
-                    DistribuerBrevResultatMap(
-                        map = mapOf("tidligereDistribuertJournalpost" to DistribuerBrevResultat("alleredeDistribuertBestillingId")),
-                    ),
+                    distribuerBrevResultat =
+                        DistribuerBrevResultatMap(
+                            map = mapOf("tidligereDistribuertJournalpost" to DistribuerBrevResultat("alleredeDistribuertBestillingId")),
+                        ),
+                ),
             )
 
         mockDistribuerBrev()

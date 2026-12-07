@@ -8,7 +8,6 @@ import no.nav.familie.ef.iverksett.brev.aktivitetsplikt.OppdaterAktivitetspliktI
 import no.nav.familie.ef.iverksett.brev.domain.AktivitetspliktBrev
 import no.nav.familie.ef.iverksett.felles.util.dagensDatoNorskFormat
 import no.nav.familie.ef.iverksett.oppgave.OppgaveService
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.kontrakter.felles.ef.StønadType
 import no.nav.familie.kontrakter.felles.oppgave.Oppgave
 import no.nav.familie.kontrakter.felles.oppgave.OppgavePrioritet
@@ -23,6 +22,7 @@ import java.time.LocalDate
 import java.time.Month
 import java.time.Year
 import java.time.YearMonth
+import java.util.Optional
 import java.util.UUID
 
 internal class OppdaterAktivitetspliktInnhentingOppgaveTaskTest {
@@ -37,7 +37,7 @@ internal class OppdaterAktivitetspliktInnhentingOppgaveTaskTest {
 
     @BeforeEach
     fun setUp() {
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns brev()
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(brev())
         every { oppgaveService.oppdaterOppgave(capture(oppgaveSlot)) } returns 1L
     }
 
@@ -61,8 +61,8 @@ internal class OppdaterAktivitetspliktInnhentingOppgaveTaskTest {
     @Test
     fun `skal oppdatere oppgave uten tidligere beskrivelse`() {
         every {
-            aktivitetspliktBrevRepository.findByIdOrThrow(any())
-        } returns brev()
+            aktivitetspliktBrevRepository.findById(any())
+        } returns Optional.of(brev())
         every { oppgaveService.hentOppgave(any()) } returns
             oppgave(beskrivelse = "", frist = initiellFristPåOppgave)
         oppdaterOppgaveTask.doTask(Task(OppdaterAktivitetspliktInnhentingOppgaveTask.TYPE, UUID.randomUUID().toString()))
@@ -100,8 +100,8 @@ internal class OppdaterAktivitetspliktInnhentingOppgaveTaskTest {
     @Test
     fun `skal kaste feil dersom oppgavefristen er endret underveis i flyten for innhenting av aktivitetsplikt`() {
         every {
-            aktivitetspliktBrevRepository.findByIdOrThrow(any())
-        } returns brev()
+            aktivitetspliktBrevRepository.findById(any())
+        } returns Optional.of(brev())
         every { oppgaveService.hentOppgave(any()) } returns
             oppgave(beskrivelse = "", frist = "2023-01-01")
 
@@ -122,8 +122,8 @@ internal class OppdaterAktivitetspliktInnhentingOppgaveTaskTest {
     @Test
     fun `skal kaste feil dersom oppgavefristen er endret underveis i flyten`() {
         every {
-            aktivitetspliktBrevRepository.findByIdOrThrow(any())
-        } returns brev()
+            aktivitetspliktBrevRepository.findById(any())
+        } returns Optional.of(brev())
         every { oppgaveService.hentOppgave(any()) } returns
             oppgave(beskrivelse = "", frist = "2024-01-01")
 

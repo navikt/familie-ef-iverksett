@@ -13,7 +13,6 @@ import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.iverksetting.domene.Brev
 import no.nav.familie.ef.iverksett.iverksetting.domene.Iverksett
 import no.nav.familie.ef.iverksett.iverksetting.tilstand.IverksettResultatService
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.kontrakter.ef.felles.BehandlingÅrsak
 import no.nav.familie.kontrakter.ef.felles.Vedtaksresultat
@@ -35,6 +34,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
+import java.util.Optional
 import java.util.Properties
 import java.util.UUID
 
@@ -77,7 +77,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -109,7 +109,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -138,7 +138,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -167,7 +167,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -198,7 +198,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -229,7 +229,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -260,7 +260,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -291,7 +291,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -322,7 +322,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -353,7 +353,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -384,7 +384,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -415,7 +415,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -446,7 +446,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -495,7 +495,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 it.copy(vedtak = it.vedtak.copy(brevmottakere = brevmottakere)).toDomain()
             }
 
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) } returns iverksett.copy(data = iverksettMedBrevmottakere)
+        every { iverksettingRepository.findById(behandlingId) } returns Optional.of(iverksett.copy(data = iverksettMedBrevmottakere))
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(
                 "123" to
@@ -524,13 +524,15 @@ internal class JournalførVedtaksbrevTaskTest {
                 journalpostId,
                 true,
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(
-            iverksett.copy(
-                data =
-                    opprettIverksettDto(
-                        behandlingId = behandlingId,
-                        stønadType = StønadType.BARNETILSYN,
-                    ).toDomain(),
+        every { iverksettingRepository.findById(behandlingId) }.returns(
+            Optional.of(
+                iverksett.copy(
+                    data =
+                        opprettIverksettDto(
+                            behandlingId = behandlingId,
+                            stønadType = StønadType.BARNETILSYN,
+                        ).toDomain(),
+                ),
             ),
         )
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
@@ -582,7 +584,7 @@ internal class JournalførVedtaksbrevTaskTest {
                 ),
             )
         }
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }.returns(iverksett)
+        every { iverksettingRepository.findById(behandlingId) }.returns(Optional.of(iverksett))
 
         every { iverksettResultatService.hentJournalpostResultat(behandlingId) } returns null andThen
             mapOf(

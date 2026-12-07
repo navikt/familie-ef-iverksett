@@ -13,7 +13,6 @@ import no.nav.familie.ef.iverksett.iverksetting.domene.OppdragResultat
 import no.nav.familie.ef.iverksett.iverksetting.domene.TilkjentYtelse
 import no.nav.familie.ef.iverksett.iverksetting.tilstand.IverksettResultatService
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.mockFeatureToggleService
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.felles.utbetalingsgenerator.domain.Utbetalingsoppdrag
@@ -30,6 +29,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
+import java.util.Optional
 import java.util.Properties
 import java.util.UUID
 
@@ -56,7 +56,7 @@ internal class VentePåStatusFraØkonomiTaskTest {
     @BeforeEach
     internal fun setUp() {
         every { oppdragClient.hentStatus(any()) } returns OppdragStatusMedMelding(OppdragStatus.KVITTERT_OK, "OK")
-        every { iverksettingRepository.findByIdOrThrow(any()) } returns lagIverksett(opprettIverksettDto(behandlingId).toDomain())
+        every { iverksettingRepository.findById(any()) } returns Optional.of(lagIverksett(opprettIverksettDto(behandlingId).toDomain()))
         every { iverksettResultatService.oppdaterOppdragResultat(behandlingId, any()) } just runs
         every { taskService.save(any()) } answers { firstArg() }
     }
@@ -86,7 +86,7 @@ internal class VentePåStatusFraØkonomiTaskTest {
     @Test
     internal fun `migrering - skal ikke opprette task for journalføring av vedtaksbrev`() {
         val opprettIverksettDto = opprettIverksettDto(behandlingId, behandlingÅrsak = BehandlingÅrsak.MIGRERING)
-        every { iverksettingRepository.findByIdOrThrow(any()) } returns lagIverksett(opprettIverksettDto.toDomain())
+        every { iverksettingRepository.findById(any()) } returns Optional.of(lagIverksett(opprettIverksettDto.toDomain()))
         every { iverksettResultatService.hentTilkjentYtelse(behandlingId) } returns tilkjentYtelse(listOf(utbetalingsperiode))
 
         runTask(Task(IverksettMotOppdragTask.TYPE, behandlingId.toString(), Properties()))

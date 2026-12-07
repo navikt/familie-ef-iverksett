@@ -5,13 +5,13 @@ import io.mockk.mockk
 import io.mockk.verify
 import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettBarnetilsyn
 import no.nav.familie.ef.iverksett.util.opprettIverksettOvergangsstønad
 import no.nav.familie.kontrakter.felles.oppgave.Oppgavetype
 import no.nav.familie.prosessering.domene.Task
 import no.nav.familie.prosessering.internal.TaskService
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.UUID
 
 internal class OpprettOppfølgingsOppgaveForOvergangsstønadTaskTest {
@@ -28,7 +28,7 @@ internal class OpprettOppfølgingsOppgaveForOvergangsstønadTaskTest {
 
     @Test
     internal fun `skal opprette oppfølgningsoppgave for overgangsstønad`() {
-        every { iverksettingRepository.findByIdOrThrow(any()) } returns lagIverksett(opprettIverksettOvergangsstønad())
+        every { iverksettingRepository.findById(any()) } returns Optional.of(lagIverksett(opprettIverksettOvergangsstønad()))
         every { oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(any()) } returns true
         every { oppgaveService.opprettOppgaveMedOppfølgingsenhet(any(), Oppgavetype.VurderHenvendelse, any()) } returns 1
         every { oppgaveService.lagOppgavebeskrivelseForVurderHenvendelseOppgave(any()) } returns "Beskrivelse"
@@ -47,7 +47,7 @@ internal class OpprettOppfølgingsOppgaveForOvergangsstønadTaskTest {
 
     @Test
     internal fun `skal ikke opprette oppfølgningsoppgave for barnetilsyn`() {
-        every { iverksettingRepository.findByIdOrThrow(any()) } returns lagIverksett(opprettIverksettBarnetilsyn())
+        every { iverksettingRepository.findById(any()) } returns Optional.of(lagIverksett(opprettIverksettBarnetilsyn()))
 
         taskStegService.doTask(opprettTask())
 

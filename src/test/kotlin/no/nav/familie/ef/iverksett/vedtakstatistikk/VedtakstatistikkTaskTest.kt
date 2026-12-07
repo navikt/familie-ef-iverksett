@@ -10,7 +10,6 @@ import no.nav.familie.ef.iverksett.brukernotifikasjon.SendBrukernotifikasjonVedG
 import no.nav.familie.ef.iverksett.infrastruktur.transformer.toDomain
 import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.kontrakter.ef.felles.BehandlingÅrsak
 import no.nav.familie.prosessering.domene.Task
@@ -18,6 +17,7 @@ import no.nav.familie.prosessering.internal.TaskService
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.Properties
 import java.util.UUID
 
@@ -32,8 +32,8 @@ internal class VedtakstatistikkTaskTest {
 
     @BeforeEach
     internal fun setUp() {
-        every { iverksettingRepository.findByIdOrThrow(any()) }
-            .returns(lagIverksett(opprettIverksettDto(behandlingId = UUID.randomUUID()).toDomain()))
+        every { iverksettingRepository.findById(any()) }
+            .returns(Optional.of(lagIverksett(opprettIverksettDto(behandlingId = UUID.randomUUID()).toDomain())))
         every { taskService.save(capture(taskSlot)) } answers { firstArg() }
     }
 
@@ -43,8 +43,8 @@ internal class VedtakstatistikkTaskTest {
         val returnIverksetting = lagIverksett(opprettIverksettDto(behandlingId = behandlingId).toDomain())
 
         every { vedtakstatistikkService.sendTilKafka(returnIverksetting.data, null) } just Runs
-        every { iverksettingRepository.findByIdOrThrow(behandlingId) }
-            .returns(returnIverksetting)
+        every { iverksettingRepository.findById(behandlingId) }
+            .returns(Optional.of(returnIverksetting))
 
         vedtakstatistikkTask.doTask(Task(VedtakstatistikkTask.TYPE, behandlingIdString, Properties()))
         verify(exactly = 1) { vedtakstatistikkService.sendTilKafka(returnIverksetting.data, null) }
@@ -52,10 +52,12 @@ internal class VedtakstatistikkTaskTest {
 
     @Test
     internal fun `onCompletion - skal opprette neste task hvis G-omregning`() {
-        every { iverksettingRepository.findByIdOrThrow(any()) }
+        every { iverksettingRepository.findById(any()) }
             .returns(
-                lagIverksett(
-                    opprettIverksettDto(behandlingId = UUID.randomUUID(), behandlingÅrsak = BehandlingÅrsak.G_OMREGNING).toDomain(),
+                Optional.of(
+                    lagIverksett(
+                        opprettIverksettDto(behandlingId = UUID.randomUUID(), behandlingÅrsak = BehandlingÅrsak.G_OMREGNING).toDomain(),
+                    ),
                 ),
             )
         vedtakstatistikkTask.onCompletion(Task(VedtakstatistikkTask.TYPE, UUID.randomUUID().toString()))

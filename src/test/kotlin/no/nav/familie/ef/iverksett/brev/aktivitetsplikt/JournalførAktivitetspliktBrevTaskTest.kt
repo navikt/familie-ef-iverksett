@@ -7,7 +7,6 @@ import io.mockk.verify
 import no.nav.familie.ef.iverksett.brev.JournalpostClient
 import no.nav.familie.ef.iverksett.brev.aktivitetsplikt.AktivitetspliktInnhentingBrevUtil.opprettBrev
 import no.nav.familie.ef.iverksett.brev.domain.AktivitetspliktBrev
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.kontrakter.felles.dokarkiv.ArkiverDokumentResponse
 import no.nav.familie.kontrakter.felles.dokarkiv.Dokumenttype
 import no.nav.familie.kontrakter.felles.dokarkiv.v2.ArkiverDokumentRequest
@@ -18,6 +17,7 @@ import no.nav.familie.prosessering.internal.TaskService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.UUID
 
 internal class JournalførAktivitetspliktBrevTaskTest {
@@ -42,7 +42,7 @@ internal class JournalførAktivitetspliktBrevTaskTest {
     @Test
     internal fun `journalfør brev for innhenting av aktivitetsplikt`() {
         val brev = opprettBrev()
-        every { aktivitetspliktBrevRepository.findByIdOrThrow(any()) } returns brev
+        every { aktivitetspliktBrevRepository.findById(any()) } returns Optional.of(brev)
         every { aktivitetspliktBrevRepository.update(capture(brevSlot)) } returns brev.copy(journalpostId = journalPostId)
 
         journalførTask.doTask(Task(JournalførAktivitetspliktutskriftBrevTask.TYPE, UUID.randomUUID().toString()))

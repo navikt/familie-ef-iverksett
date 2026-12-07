@@ -13,7 +13,6 @@ import no.nav.familie.ef.iverksett.iverksetting.domene.IverksettOvergangsstønad
 import no.nav.familie.ef.iverksett.iverksetting.domene.VedtaksperiodeOvergangsstønad
 import no.nav.familie.ef.iverksett.lagIverksett
 import no.nav.familie.ef.iverksett.lagIverksettData
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.kontrakter.ef.felles.BehandlingType
 import no.nav.familie.kontrakter.ef.felles.BehandlingÅrsak
 import no.nav.familie.kontrakter.ef.felles.Vedtaksresultat
@@ -31,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Optional
 import java.util.UUID
 
 internal class OppgaveServiceTest {
@@ -90,7 +90,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.AVSLÅTT,
                 emptyList(),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(iverksettData)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(iverksettData))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksettData)).isFalse
     }
 
@@ -110,7 +110,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.INNVILGET,
                 listOf(vedtaksPeriode(aktivitet = AktivitetType.IKKE_AKTIVITETSPLIKT)),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -130,7 +130,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.OPPHØRT,
                 emptyList(),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -150,7 +150,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.OPPHØRT,
                 listOf(vedtaksPeriode(aktivitet = AktivitetType.FORSØRGER_I_ARBEID)),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -163,7 +163,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.INNVILGET,
                 listOf(vedtaksPeriode(aktivitet = AktivitetType.IKKE_AKTIVITETSPLIKT)),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(iverksettData)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(iverksettData))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksettData)).isTrue()
     }
 
@@ -209,13 +209,11 @@ internal class OppgaveServiceTest {
                 ),
             )
         val forrigeBehandlingId = iverksett.behandling.forrigeBehandlingId!!
-        every { iverksettRepository.findByIdOrThrow(forrigeBehandlingId) } returns
-            lagIverksett(
-                forrigeBehandlingIverksett,
-            )
+        every { iverksettRepository.findById(forrigeBehandlingId) } returns
+            Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
 
-        verify(exactly = 1) { iverksettRepository.findByIdOrThrow(forrigeBehandlingId) }
+        verify(exactly = 1) { iverksettRepository.findById(forrigeBehandlingId) }
     }
 
     @Test
@@ -240,7 +238,7 @@ internal class OppgaveServiceTest {
                     ),
                 ),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -265,7 +263,7 @@ internal class OppgaveServiceTest {
                     ),
                 ),
             )
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isFalse()
     }
 
@@ -392,7 +390,7 @@ internal class OppgaveServiceTest {
                 vedtaksperioder,
                 erMigrering = true,
             )
-        every { iverksettRepository.findByIdOrThrow(forrigeBehandlingId) } returns lagIverksett(forrigeIverksett)
+        every { iverksettRepository.findById(forrigeBehandlingId) } returns Optional.of(lagIverksett(forrigeIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -424,7 +422,7 @@ internal class OppgaveServiceTest {
                 vedtaksperioder = forrigeVedtaksperioder,
                 årsak = BehandlingÅrsak.G_OMREGNING,
             )
-        every { iverksettRepository.findByIdOrThrow(forrigeBehandlingId) } returns lagIverksett(forrigeIverksett)
+        every { iverksettRepository.findById(forrigeBehandlingId) } returns Optional.of(lagIverksett(forrigeIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isFalse()
     }
 
@@ -455,7 +453,7 @@ internal class OppgaveServiceTest {
                 Vedtaksresultat.INNVILGET,
                 vedtaksperioder = forrigeVedtaksperioder,
             )
-        every { iverksettRepository.findByIdOrThrow(forrigeBehandlingId) } returns lagIverksett(forrigeIverksett)
+        every { iverksettRepository.findById(forrigeBehandlingId) } returns Optional.of(lagIverksett(forrigeIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue()
     }
 
@@ -470,7 +468,7 @@ internal class OppgaveServiceTest {
                 andelsdatoer = listOf(YearMonth.now().minusMonths(2), YearMonth.now(), YearMonth.now().minusMonths(1)),
             )
         val forrigeBehandlingIverksett = lagMigreringsIverksetting()
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isFalse()
     }
 
@@ -479,7 +477,7 @@ internal class OppgaveServiceTest {
         val iverksett = lagIverksettOvergangsstønadSanksjon()
         val forrigeBehandlingIverksett = lagMigreringsIverksetting()
 
-        every { iverksettRepository.findByIdOrThrow(any()) } returns lagIverksett(forrigeBehandlingIverksett)
+        every { iverksettRepository.findById(any()) } returns Optional.of(lagIverksett(forrigeBehandlingIverksett))
 
         assertThat(oppgaveService.skalOppretteOppgaveMedOppfølgingsenhet(iverksett)).isTrue
     }

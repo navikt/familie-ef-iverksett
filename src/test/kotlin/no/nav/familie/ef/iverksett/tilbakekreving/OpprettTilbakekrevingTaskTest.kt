@@ -13,7 +13,6 @@ import no.nav.familie.ef.iverksett.iverksetting.domene.TilbakekrevingResultat
 import no.nav.familie.ef.iverksett.iverksetting.domene.Tilbakekrevingsdetaljer
 import no.nav.familie.ef.iverksett.iverksetting.tilstand.IverksettResultatService
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettOvergangsstønad
 import no.nav.familie.ef.iverksett.util.opprettTilbakekrevingMedVarsel
 import no.nav.familie.ef.iverksett.util.opprettTilbakekrevingsdetaljer
@@ -27,6 +26,7 @@ import no.nav.familie.prosessering.internal.TaskService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.UUID
 
 internal class OpprettTilbakekrevingTaskTest {
@@ -65,7 +65,7 @@ internal class OpprettTilbakekrevingTaskTest {
                 tilbakekreving = tilbakekreving,
                 forrigeBehandlingId = UUID.randomUUID(),
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
 
         doTask(behandlingsId)
 
@@ -83,7 +83,7 @@ internal class OpprettTilbakekrevingTaskTest {
                 tilbakekreving = tilbakekreving,
                 forrigeBehandlingId = UUID.randomUUID(),
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
 
         doTask(behandlingsId)
 
@@ -105,7 +105,7 @@ internal class OpprettTilbakekrevingTaskTest {
                 tilbakekreving = tilbakekrevingsdetaljer,
                 forrigeBehandlingId = UUID.randomUUID(),
             )
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
 
         doTask(behandlingsId)
 
@@ -119,7 +119,7 @@ internal class OpprettTilbakekrevingTaskTest {
         val behandlingsId = UUID.randomUUID()
         val iverksett = opprettIverksettOvergangsstønad(behandlingsId, tilbakekreving = null, forrigeBehandlingId = null)
 
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
 
         doTask(behandlingsId)
 
@@ -141,7 +141,7 @@ internal class OpprettTilbakekrevingTaskTest {
         val tilbakekrevingResultatSlot = slot<TilbakekrevingResultat>()
         val beriketSimuleringsresultat = beriketSimuleringsresultat().medFeilutbetaling(100)
 
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
         every { simuleringService.hentBeriketSimulering(any()) } returns beriketSimuleringsresultat
         every {
             iverksettResultatService.oppdaterTilbakekrevingResultat(
@@ -177,7 +177,7 @@ internal class OpprettTilbakekrevingTaskTest {
             )
         val beriketSimuleringsresultat = beriketSimuleringsresultat().medFeilutbetaling(0)
 
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
         every { simuleringService.hentBeriketSimulering(any()) } returns beriketSimuleringsresultat
 
         doTask(behandlingsId)
@@ -198,7 +198,7 @@ internal class OpprettTilbakekrevingTaskTest {
         val tilbakekrevingResultatSlot = slot<TilbakekrevingResultat>()
         val beriketSimuleringsresultat = beriketSimuleringsresultat().medFeilutbetaling(200)
 
-        every { iverksettingRepository.findByIdOrThrow(behandlingsId) } returns lagIverksett(iverksett)
+        every { iverksettingRepository.findById(behandlingsId) } returns Optional.of(lagIverksett(iverksett))
         every { simuleringService.hentBeriketSimulering(any()) } returns beriketSimuleringsresultat
         every {
             iverksettResultatService.oppdaterTilbakekrevingResultat(
