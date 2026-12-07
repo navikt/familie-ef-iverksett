@@ -18,7 +18,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import org.springframework.data.repository.findByIdOrNull
+import java.util.Optional
 import java.util.UUID
 
 internal class JournalførFrittståendeBrevTaskTest {
@@ -35,7 +35,7 @@ internal class JournalførFrittståendeBrevTaskTest {
     internal fun setUp() {
         every { taskService.save(any()) } answers { firstArg() }
         mockArkiverDokument()
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns opprettFrittståendeBrev()
+        every { frittståendeBrevRepository.findById(any()) } returns Optional.of(opprettFrittståendeBrev())
         justRun { frittståendeBrevRepository.oppdaterJournalpostResultat(any(), capture(journalpostResultatSlot)) }
     }
 
@@ -89,9 +89,11 @@ internal class JournalførFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal ikke arkivere allerede arkiverte brev`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev()
-                .copy(journalpostResultat = JournalpostResultatMap(mapOf("11" to JournalpostResultat("tidligereOpprettetJournalpostId"))))
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev()
+                    .copy(journalpostResultat = JournalpostResultatMap(mapOf("11" to JournalpostResultat("tidligereOpprettetJournalpostId")))),
+            )
 
         service.doTask(Task("", UUID.randomUUID().toString()))
         verify(exactly = 1) { journalpostClient.arkiverDokument(any(), any()) }
@@ -130,10 +132,12 @@ internal class JournalførFrittståendeBrevTaskTest {
 
     @Test
     internal fun `skal feile dersom tittel og brevtype begge er null`() {
-        every { frittståendeBrevRepository.findByIdOrNull(any()) } returns
-            opprettFrittståendeBrev().copy(
-                tittel = null,
-                brevtype = null,
+        every { frittståendeBrevRepository.findById(any()) } returns
+            Optional.of(
+                opprettFrittståendeBrev().copy(
+                    tittel = null,
+                    brevtype = null,
+                ),
             )
 
         val feil =

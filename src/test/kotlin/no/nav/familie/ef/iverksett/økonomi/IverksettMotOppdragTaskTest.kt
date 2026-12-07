@@ -10,7 +10,6 @@ import no.nav.familie.ef.iverksett.infrastruktur.transformer.toDomain
 import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.iverksetting.tilstand.IverksettResultatService
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.mockFeatureToggleService
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.felles.utbetalingsgenerator.domain.Utbetalingsoppdrag
@@ -25,6 +24,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpClientErrorException.Conflict
+import java.util.Optional
 import java.util.Properties
 import java.util.UUID
 
@@ -47,7 +47,7 @@ internal class IverksettMotOppdragTaskTest {
 
     @BeforeEach
     internal fun setUp() {
-        every { iverksettingRepository.findByIdOrThrow(any()) } returns lagIverksett(opprettIverksettDto(behandlingId).toDomain())
+        every { iverksettingRepository.findById(any()) } returns Optional.of(lagIverksett(opprettIverksettDto(behandlingId).toDomain()))
     }
 
     @Test
@@ -91,8 +91,8 @@ internal class IverksettMotOppdragTaskTest {
     internal fun `skal ikke iverksette utbetaling til oppdrag når det ikke er noen utbetalinger`() {
         every { iverksettResultatService.oppdaterTilkjentYtelseForUtbetaling(behandlingId, any()) } just runs
         every { iverksettResultatService.hentTilkjentYtelse(any<UUID>()) } returns null
-        every { iverksettingRepository.findByIdOrThrow(any()) }
-            .returns(lagIverksett(opprettIverksettDto(behandlingId, andelsbeløp = 0).toDomain()))
+        every { iverksettingRepository.findById(any()) }
+            .returns(Optional.of(lagIverksett(opprettIverksettDto(behandlingId, andelsbeløp = 0).toDomain())))
         iverksettMotOppdragTask.doTask(Task(IverksettMotOppdragTask.TYPE, behandlingId.toString(), Properties()))
         verify(exactly = 1) { iverksettResultatService.oppdaterTilkjentYtelseForUtbetaling(behandlingId, any()) }
         verify(exactly = 0) { oppdragClient.iverksettOppdrag(any()) }

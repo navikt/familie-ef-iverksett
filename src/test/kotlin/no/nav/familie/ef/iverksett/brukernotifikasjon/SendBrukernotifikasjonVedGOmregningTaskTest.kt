@@ -9,7 +9,6 @@ import no.nav.familie.ef.iverksett.featuretoggle.FeatureToggleService
 import no.nav.familie.ef.iverksett.infrastruktur.transformer.toDomain
 import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.kontrakter.ef.felles.BehandlingÅrsak
 import no.nav.familie.prosessering.domene.Task
@@ -17,6 +16,7 @@ import no.nav.familie.prosessering.internal.TaskService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.UUID
 
 class SendBrukernotifikasjonVedGOmregningTaskTest {
@@ -34,10 +34,12 @@ class SendBrukernotifikasjonVedGOmregningTaskTest {
 
     @BeforeEach
     internal fun setUp() {
-        every { iverksettingRepository.findByIdOrThrow(any()) }
+        every { iverksettingRepository.findById(any()) }
             .returns(
-                lagIverksett(
-                    opprettIverksettDto(behandlingId = UUID.randomUUID(), behandlingÅrsak = BehandlingÅrsak.G_OMREGNING).toDomain(),
+                Optional.of(
+                    lagIverksett(
+                        opprettIverksettDto(behandlingId = UUID.randomUUID(), behandlingÅrsak = BehandlingÅrsak.G_OMREGNING).toDomain(),
+                    ),
                 ),
             )
         every { brukernotifikasjonKafkaProducer.lagMelding(any()) } returns "test-tekst"

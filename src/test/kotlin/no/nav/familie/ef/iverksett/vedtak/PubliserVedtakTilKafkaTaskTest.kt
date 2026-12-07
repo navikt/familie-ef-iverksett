@@ -10,7 +10,6 @@ import no.nav.familie.ef.iverksett.arbeidsoppfolging.SendVedtakTilArbeidsoppføl
 import no.nav.familie.ef.iverksett.infrastruktur.transformer.toDomain
 import no.nav.familie.ef.iverksett.iverksetting.IverksettingRepository
 import no.nav.familie.ef.iverksett.lagIverksett
-import no.nav.familie.ef.iverksett.repository.findByIdOrThrow
 import no.nav.familie.ef.iverksett.util.opprettIverksettDto
 import no.nav.familie.kontrakter.felles.ef.StønadType
 import no.nav.familie.prosessering.domene.Task
@@ -18,6 +17,7 @@ import no.nav.familie.prosessering.internal.TaskService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.util.Optional
 import java.util.UUID
 import no.nav.familie.kontrakter.felles.ef.StønadType as EksternStønadType
 
@@ -32,8 +32,8 @@ internal class PubliserVedtakTilKafkaTaskTest {
 
     @BeforeEach
     internal fun setUp() {
-        every { iverksettingRepository.findByIdOrThrow(any()) }
-            .returns(lagIverksett(opprettIverksettDto(behandlingId = UUID.randomUUID()).toDomain()))
+        every { iverksettingRepository.findById(any()) }
+            .returns(Optional.of(lagIverksett(opprettIverksettDto(behandlingId = UUID.randomUUID()).toDomain())))
         every { taskService.save(capture(taskSlot)) } answers { firstArg() }
     }
 
