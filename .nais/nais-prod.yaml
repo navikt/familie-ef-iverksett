@@ -54,6 +54,8 @@ spec:
           namespace: tilbake
         - application: familie-oppdrag-backend
           cluster: prod-gcp
+        - application: familie-integrasjoner
+          cluster: prod-gcp
         - application: logging
           namespace: nais-system
       external:
